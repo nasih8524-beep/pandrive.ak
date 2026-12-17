@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENdrive.AK · Personal Media Vault</title>
+    <style>
+        :root {
+            --bg-base: #060913;
+            --bg-elevated: #0c1222;
+            --bg-card: #121a2f;
+            --bg-card-hover: #17213b;
+            --bg-input: #0a0f1d;
+            --border-subtle: rgba(148, 163, 184, 0.12);
+            --border-focus: rgba(99, 102, 241, 0.65);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #6366f1;
+            --accent-secondary: #38bdf8;
+            --accent-video: #818cf8;
+            --accent-audio: #34d399;
+            --accent-image: #38bdf8;
+            --danger: #f43f5e;
+            --danger-hover: #e11d48;
+            --shadow-lg: 0 24px 60px -15px rgba(0, 0, 0, 0.75);
+            --radius-lg: 1.25rem;
+            --radius-xl: 1.75rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.14), transparent 40%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
+                radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.08), transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        /* ==================== LOGIN VIEW ==================== */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: linear-gradient(180deg, rgba(18, 26, 47, 0.92), rgba(12, 18, 34, 0.96));
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem 2.25rem;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(18px);
+            animation: fadeSlideUp 0.35s ease;
+        }
+
+        .login-card.shake {
+            animation: shake 0.4s ease;
+        }
+
+        .brand-mark {
+            width: 56px;
+            height: 56px;
+            border-radius: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.6);
+            color: #fff;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-title h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .login-title p {
+            margin-top: 0.4rem;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+
+        .form-field {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.45rem;
+            letter-spacing: 0.02em;
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            padding: 0 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrap:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+
+        .input-wrap svg {
+            color: var(--text-muted);
+        }
+
+        .input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            padding: 0.82rem 0;
+            min-width: 0;
+        }
+
+        .input-wrap input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .toggle-pw {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            transition: color 0.15s;
+        }
+
+        .toggle-pw:hover {
+            color: var(--text-primary);
+        }
+
+        .login-error {
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+            font-size: 0.85rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            border: none;
+            border-radius: 0.9rem;
+            padding: 0.9rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.65);
+            transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -8px rgba(99, 102, 241, 0.75);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .login-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* ==================== HOME APP SHELL ==================== */
+        .app-shell {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 7rem;
+            animation: fadeSlideUp 0.35s ease;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            background: rgba(12, 18, 34, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 0.9rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            backdrop-filter: blur(16px);
+            position: sticky;
+            top: 1rem;
+            z-index: 40;
+            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.6);
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 0.85rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55);
+        }
+
+        .brand-text h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand-text span {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 380px;
+            min-width: 210px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 0.52rem 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+        }
+
+        .search-box svg {
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            width: 100%;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.28);
+            color: #c7d2fe;
+            padding: 0.42rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .btn-logout {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            color: #fda4af;
+            padding: 0.48rem 0.9rem;
+            border-radius: 0.75rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.18s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: rgba(244, 63, 94, 0.45);
+            color: #fff;
+        }
+
+        /* ==================== UPLOAD & STATS HERO ==================== */
+        .upload-panel {
+            margin-top: 1.5rem;
+            background: linear-gradient(145deg, rgba(18, 26, 47, 0.86), rgba(12, 18, 34, 0.92));
+            border: 1px dashed rgba(99, 102, 241, 0.35);
+            border-radius: var(--radius-xl);
+            padding: 1.75rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            transition: border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .upload-panel.drag-over {
+            border-color: var(--accent-secondary);
+            background: rgba(56, 189, 248, 0.08);
+            transform: scale(1.005);
+        }
+
+        .upload-copy {
+            display: flex;
+            align-items: center;
+            gap: 1.15rem;
+            max-width: 540px;
+        }
+
+        .upload-glyph {
+            width: 54px;
+            height: 54px;
+            border-radius: 1.1rem;
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-copy h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .upload-copy p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .upload-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-upload {
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 0.68rem 1.05rem;
+            border-radius: 0.85rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.18s;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+        }
+
+        .btn-upload.img:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            color: var(--accent-image);
+        }
+
+        .btn-upload.vid:hover {
+            border-color: rgba(129, 140, 248, 0.55);
+            color: var(--accent-video);
+        }
+
+        .btn-upload.aud:hover {
+            border-color: rgba(52, 211, 153, 0.55);
+            color: var(--accent-audio);
+        }
+
+        .btn-upload.all {
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.65);
+        }
+
+        .btn-upload.all:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Stats & Filter Row */
+        .controls-bar {
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: inline-flex;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            padding: 0.3rem;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem 0.95rem;
+            border-radius: 0.65rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.16s;
+        }
+
+        .filter-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .filter-tab.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: #e0e7ff;
+            box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.35);
+        }
+
+        .count-pill {
+            background: rgba(148, 163, 184, 0.15);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+        }
+
+        .filter-tab.active .count-pill {
+            background: rgba(99, 102, 241, 0.35);
+            color: #fff;
+        }
+
+        .storage-summary {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .storage-chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 0.45rem 0.85rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* ==================== MEDIA SECTIONS & GRID ==================== */
+        .media-section {
+            margin-top: 2rem;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .section-head-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-icon.vid {
+            background: rgba(129, 140, 248, 0.14);
+            color: var(--accent-video);
+        }
+
+        .section-icon.aud {
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--accent-audio);
+        }
+
+        .section-icon.img {
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent-image);
+        }
+
+        .section-head h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.015em;
+        }
+
+        .section-head span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .media-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .media-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.45);
+            box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.75);
+        }
+
+        .media-card.playing-now {
+            border-color: rgba(52, 211, 153, 0.7);
+            box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3), 0 18px 34px -16px rgba(52, 211, 153, 0.25);
+        }
+
+        .media-thumb {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            background: #080d1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .media-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .media-card:hover .media-thumb img {
+            transform: scale(1.04);
+        }
+
+        .audio-art {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.24), rgba(15, 23, 42, 0.95));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            color: var(--accent-audio);
+        }
+
+        .audio-waves {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 24px;
+        }
+
+        .audio-waves span {
+            width: 4px;
+            border-radius: 4px;
+            background: var(--accent-audio);
+            opacity: 0.7;
+            height: 8px;
+        }
+
+        .audio-waves span:nth-child(2) { height: 18px; }
+        .audio-waves span:nth-child(3) { height: 24px; }
+        .audio-waves span:nth-child(4) { height: 14px; }
+        .audio-waves span:nth-child(5) { height: 20px; }
+
+        .media-card.playing-now .audio-waves span {
+            animation: waveBounce 0.9s infinite ease-in-out alternate;
+            opacity: 1;
+        }
+
+        .media-card.playing-now .audio-waves span:nth-child(2) { animation-delay: 0.15s; }
+        .media-card.playing-now .audio-waves span:nth-child(3) { animation-delay: 0.3s; }
+        .media-card.playing-now .audio-waves span:nth-child(4) { animation-delay: 0.45s; }
+        .media-card.playing-now .audio-waves span:nth-child(5) { animation-delay: 0.6s; }
+
+        .video-fallback {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 25%, rgba(129, 140, 248, 0.24), rgba(15, 23, 42, 0.95));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-video);
+        }
+
+        .thumb-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(6, 9, 19, 0.8), rgba(6, 9, 19, 0.15) 55%, transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .media-card:hover .thumb-overlay,
+        .media-card.playing-now .thumb-overlay {
+            opacity: 1;
+        }
+
+        .play-pill {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .media-card:hover .play-pill {
+            transform: scale(1.08);
+        }
+
+        .duration-tag {
+            position: absolute;
+            bottom: 0.6rem;
+            right: 0.65rem;
+            background: rgba(6, 9, 19, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f1f5f9;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.16rem 0.5rem;
+            border-radius: 0.45rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .type-tag {
+            position: absolute;
+            top: 0.6rem;
+            left: 0.65rem;
+            background: rgba(6, 9, 19, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.16rem 0.5rem;
+            border-radius: 0.45rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .card-body {
+            padding: 0.95rem 1.05rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+        }
+
+        .card-title:hover {
+            color: #a5b4fc;
+        }
+
+        .card-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .card-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.6rem;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        .icon-btn.delete:hover {
+            color: #fff;
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* Empty State */
+        .empty-state {
+            margin-top: 2rem;
+            background: rgba(12, 18, 34, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 1.2rem;
+            background: rgba(99, 102, 241, 0.12);
+            color: #818cf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* ==================== LIGHTBOX / FULLSCREEN MEDIA MODAL ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 14, 0.86);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-backdrop.fullscreen-viewer {
+            padding: 0;
+            background: #000;
+            backdrop-filter: none;
+        }
+
+        #confirmModal {
+            z-index: 120;
+        }
+
+        .media-modal {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 100vw;
+            max-height: 100vh;
+            background: #000;
+            border: none;
+            border-radius: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 1rem 1.35rem 2.25rem;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 65%, transparent);
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            pointer-events: none;
+        }
+
+        .modal-title-group,
+        .modal-actions {
+            pointer-events: auto;
+        }
+
+        .modal-title-group {
+            min-width: 0;
+        }
+
+        .modal-title-group h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-title-group span {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-actions .icon-btn {
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-stage {
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        #modalStageContent {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-stage img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0;
+        }
+
+        .modal-stage video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0;
+            outline: none;
+            background: #000;
+        }
+
+        .sound-unlock-btn {
+            position: absolute;
+            z-index: 8;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(99, 102, 241, 0.6);
+            color: #fff;
+            padding: 0.85rem 1.4rem;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .sound-unlock-btn:hover {
+            background: var(--accent-primary);
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all 0.16s;
+            z-index: 9;
+        }
+
+        .nav-arrow:hover {
+            background: var(--accent-primary);
+            border-color: transparent;
+        }
+
+        .nav-arrow.prev { left: 1rem; }
+        .nav-arrow.next { right: 1rem; }
+
+        /* Confirm Delete Modal */
+        .confirm-box {
+            width: 100%;
+            max-width: 410px;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: var(--radius-lg);
+            padding: 1.6rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .confirm-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.85rem;
+            background: rgba(244, 63, 94, 0.14);
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .confirm-box h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.45rem;
+        }
+
+        .confirm-box p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.4rem;
+            word-break: break-word;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.65rem;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 0.58rem 1.05rem;
+            border-radius: 0.75rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            color: #fff;
+            padding: 0.58rem 1.15rem;
+            border-radius: 0.75rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        /* ==================== PERSISTENT AUDIO PLAYER BAR ==================== */
+        .audio-dock {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 2rem);
+            max-width: 960px;
+            background: rgba(12, 18, 34, 0.94);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 1.2rem;
+            padding: 0.85rem 1.25rem;
+            box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(18px);
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            gap: 1.15rem;
+            flex-wrap: wrap;
+        }
+
+        .dock-track {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 175px;
+            max-width: 240px;
+        }
+
+        .dock-disc {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.75rem;
+            background: rgba(52, 211, 153, 0.16);
+            color: var(--accent-audio);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dock-meta {
+            min-width: 0;
+        }
+
+        .dock-meta h5 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dock-meta span {
+            font-size: 0.75rem;
+            color: var(--accent-audio);
+        }
+
+        .dock-controls {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .dock-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+        }
+
+        .dock-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent-audio);
+            color: #042f2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .dock-play-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .dock-seek-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .dock-seek-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent-audio);
+            cursor: pointer;
+            height: 4px;
+        }
+
+        .dock-right {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .dock-vol {
+            width: 75px;
+            accent-color: var(--accent-audio);
+            cursor: pointer;
+            height: 4px;
+        }
+
+        /* ==================== TOAST NOTIFICATIONS ==================== */
+        .toast-stack {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 0.85rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            animation: fadeSlideUp 0.22s ease;
+        }
+
+        .toast.success { border-color: rgba(52, 211, 153, 0.45); }
+        .toast.error { border-color: rgba(244, 63, 94, 0.45); }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @keyframes waveBounce {
+            0% { height: 6px; }
+            100% { height: 24px; }
+        }
+
+        @media (max-width: 720px) {
+            .app-shell {
+                padding: 0.75rem 0.85rem 8.5rem;
+            }
+            .topbar {
+                position: static;
+                padding: 0.75rem 0.9rem;
+                gap: 0.7rem;
+                border-radius: 1rem;
+            }
+            .brand-cluster {
+                flex: 1;
+                min-width: 0;
+                gap: 0.6rem;
+            }
+            .brand-icon {
+                width: 34px;
+                height: 34px;
+                border-radius: 0.65rem;
+            }
+            .brand-icon svg {
+                width: 17px;
+                height: 17px;
+            }
+            .brand-text h2 {
+                font-size: 0.98rem;
+                line-height: 1.2;
+            }
+            .brand-text span {
+                font-size: 0.7rem;
+            }
+            .topbar-actions {
+                flex-shrink: 0;
+                gap: 0.45rem;
+            }
+            .user-pill {
+                padding: 0.28rem 0.62rem 0.28rem 0.34rem;
+                font-size: 0.76rem;
+                gap: 0.38rem;
+            }
+            .user-avatar {
+                width: 20px;
+                height: 20px;
+                font-size: 0.68rem;
+            }
+            .btn-logout {
+                padding: 0.38rem 0.65rem;
+                font-size: 0.76rem;
+                border-radius: 0.65rem;
+                gap: 0.35rem;
+            }
+            .search-box {
+                order: 3;
+                flex: 0 0 100%;
+                max-width: 100%;
+                min-width: 0;
+                padding: 0.48rem 0.85rem;
+                border-radius: 0.75rem;
+            }
+            .upload-panel {
+                margin-top: 0.95rem;
+                padding: 1.15rem;
+                gap: 1rem;
+            }
+            .dock-right .dock-vol {
+                display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .brand-text span {
+                display: none;
+            }
+            .btn-logout span {
+                display: none;
+            }
+            .btn-logout {
+                padding: 0.42rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ==================== 1. LOGIN PAGE ==================== -->
+    <section id="loginScreen" class="login-screen">
+        <div id="loginCard" class="login-card">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+            </div>
+            <div class="login-title">
+                <h1>PENdrive.AK</h1>
+                <p>Sign in to open your personal media vault</p>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-field">
+                    <label for="usernameInput">Username</label>
+                    <div class="input-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <input id="usernameInput" type="text" autocomplete="username" placeholder="Enter username" required>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="passwordInput">Password</label>
+                    <div class="input-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter password" required>
+                        <button type="button" id="togglePasswordBtn" class="toggle-pw" aria-label="Show or hide password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginError" class="login-error hidden" role="alert">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span id="loginErrorText">Invalid username or password.</span>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>Sign In</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>Private Local Media Hub · Saved in Browser Storage</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. HOME PAGE ==================== -->
+    <main id="homeScreen" class="app-shell hidden">
+        <!-- Top Navigation -->
+        <header class="topbar">
+            <div class="brand-cluster">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                        <polyline points="2 17 12 22 22 17" />
+                        <polyline points="2 12 12 17 22 12" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h2>PENdrive.AK</h2>
+                    <span>Personal Media Hub</span>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input id="searchInput" type="search" placeholder="Search photos, videos, audio...">
+            </div>
+
+            <div class="topbar-actions">
+                <div class="user-pill">
+                    <span class="user-avatar">A</span>
+                    <span>Anshif</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Upload Zone -->
+        <section id="dropZone" class="upload-panel">
+            <div class="upload-copy">
+                <div class="upload-glyph" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <div>
+                    <h3>Upload Photos, Videos &amp; Audio</h3>
+                    <p>Drag &amp; drop files right here or pick a category below. Click any uploaded file to view or play it.</p>
+                </div>
+            </div>
+
+            <div class="upload-buttons">
+                <button type="button" class="btn-upload img" data-upload="image">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span>Image</span>
+                </button>
+                <button type="button" class="btn-upload vid" data-upload="video">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7" />
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    <span>Video</span>
+                </button>
+                <button type="button" class="btn-upload aud" data-upload="audio">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                    <span>Audio</span>
+                </button>
+                <button type="button" class="btn-upload all" data-upload="all">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>Upload Files</span>
+                </button>
+            </div>
+
+            <!-- Hidden File Inputs -->
+            <input id="fileInputImage" type="file" accept="image/*" multiple class="hidden">
+            <input id="fileInputVideo" type="file" accept="video/*" multiple class="hidden">
+            <input id="fileInputAudio" type="file" accept="audio/*" multiple class="hidden">
+            <input id="fileInputAll" type="file" accept="image/*,video/*,audio/*" multiple class="hidden">
+        </section>
+
+        <!-- Filter Tabs & Storage Summary -->
+        <section class="controls-bar">
+            <div class="filter-tabs" role="tablist" aria-label="Media filter">
+                <button type="button" class="filter-tab active" data-filter="all">
+                    <span>All</span>
+                    <span id="countAll" class="count-pill">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="video">
+                    <span>Videos</span>
+                    <span id="countVideo" class="count-pill">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="audio">
+                    <span>Audio</span>
+                    <span id="countAudio" class="count-pill">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="image">
+                    <span>Images</span>
+                    <span id="countImage" class="count-pill">0</span>
+                </button>
+            </div>
+
+            <div class="storage-summary">
+                <div class="storage-chip">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3" />
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                    </svg>
+                    <span id="totalStorageLabel">0 MB used</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Media Gallery -->
+        <div id="mediaContainer"></div>
+    </main>
+
+    <!-- ==================== 3. IMAGE / VIDEO FULLSCREEN MODAL VIEWER ==================== -->
+    <div id="mediaModal" class="modal-backdrop fullscreen-viewer hidden" role="dialog" aria-modal="true">
+        <div class="media-modal">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <h4 id="modalFileName">Preview</h4>
+                    <span id="modalFileMeta"></span>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="modalFullscreenBtn" class="icon-btn" title="Toggle browser fullscreen" aria-label="Toggle browser fullscreen">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 3 21 3 21 9" />
+                            <polyline points="9 21 3 21 3 15" />
+                            <line x1="21" y1="3" x2="14" y2="10" />
+                            <line x1="3" y1="21" x2="10" y2="14" />
+                        </svg>
+                    </button>
+                    <button type="button" id="modalDownloadBtn" class="icon-btn" title="Download file" aria-label="Download file">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                    </button>
+                    <button type="button" id="modalDeleteBtn" class="icon-btn delete" title="Delete file" aria-label="Delete file">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                    </button>
+                    <button type="button" id="modalCloseBtn" class="icon-btn" title="Close preview" aria-label="Close preview">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-stage">
+                <button type="button" id="modalPrevBtn" class="nav-arrow prev" aria-label="Previous item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+                <div id="modalStageContent"></div>
+                <button type="button" id="modalNextBtn" class="nav-arrow next" aria-label="Next item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. DELETE CONFIRMATION MODAL ==================== -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="confirm-box">
+            <div class="confirm-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+            </div>
+            <h4>Delete this file?</h4>
+            <p id="confirmFileName">This file will be permanently removed from your hub.</p>
+            <div class="confirm-actions">
+                <button type="button" id="confirmCancelBtn" class="btn-ghost">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. PERSISTENT AUDIO PLAYER BAR ==================== -->
+    <div id="audioDock" class="audio-dock hidden" role="region" aria-label="Audio Player">
+        <div class="dock-track">
+            <div class="dock-disc">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                </svg>
+            </div>
+            <div class="dock-meta">
+                <h5 id="dockTitle">Track title</h5>
+                <span id="dockStatus">Playing</span>
+            </div>
+        </div>
+
+        <div class="dock-controls">
+            <div class="dock-buttons">
+                <button type="button" id="dockPrevBtn" class="icon-btn" aria-label="Previous track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="19 20 9 12 19 4 19 20" />
+                        <line x1="5" y1="19" x2="5" y2="5" />
+                    </svg>
+                </button>
+                <button type="button" id="dockPlayBtn" class="dock-play-btn" aria-label="Play or pause">
+                    <svg id="dockPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" />
+                        <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                </button>
+                <button type="button" id="dockNextBtn" class="icon-btn" aria-label="Next track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 4 15 12 5 20 5 4" />
+                        <line x1="19" y1="5" x2="19" y2="19" />
+                    </svg>
+                </button>
+            </div>
+            <div class="dock-seek-row">
+                <span id="dockCurrentTime">0:00</span>
+                <input id="dockSeek" type="range" min="0" max="100" value="0" aria-label="Seek audio">
+                <span id="dockTotalTime">0:00</span>
+            </div>
+        </div>
+
+        <div class="dock-right">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <input id="dockVolume" class="dock-vol" type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Volume">
+            <button type="button" id="dockCloseBtn" class="icon-btn" aria-label="Close audio player">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <audio id="audioEngine" class="hidden"></audio>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==================== AUTH CONFIG ==================== */
+            const AUTH_SESSION_KEY = 'pendrive_ak_session';
+            const VALID_USERNAMES = ['anshif'];
+            const VALID_PASSWORD = '9846998697812907184019861975ak201313';
+
+            /* ==================== INDEXEDDB STORAGE ==================== */
+            const DB_NAME = 'PENdriveAK_MediaDB';
+            const DB_VERSION = 1;
+            const STORE_NAME = 'mediaItems';
+
+            let dbPromise = null;
+            let mediaItems = [];
+            const objectUrlMap = new Map();
+
+            let activeFilter = 'all';
+            let searchQuery = '';
+            let activeModalId = null;
+            let pendingDeleteId = null;
+            let activeAudioId = null;
+
+            /* ==================== DOM ELEMENTS ==================== */
+            const loginScreen = document.getElementById('loginScreen');
+            const loginCard = document.getElementById('loginCard');
+            const loginForm = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('usernameInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+            const loginError = document.getElementById('loginError');
+            const loginErrorText = document.getElementById('loginErrorText');
+
+            const homeScreen = document.getElementById('homeScreen');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const searchInput = document.getElementById('searchInput');
+            const dropZone = document.getElementById('dropZone');
+            const mediaContainer = document.getElementById('mediaContainer');
+            const totalStorageLabel = document.getElementById('totalStorageLabel');
+
+            const countAll = document.getElementById('countAll');
+            const countVideo = document.getElementById('countVideo');
+            const countAudio = document.getElementById('countAudio');
+            const countImage = document.getElementById('countImage');
+
+            const fileInputs = {
+                image: document.getElementById('fileInputImage'),
+                video: document.getElementById('fileInputVideo'),
+                audio: document.getElementById('fileInputAudio'),
+                all: document.getElementById('fileInputAll')
+            };
+
+            // Preview modal
+            const mediaModal = document.getElementById('mediaModal');
+            const modalFileName = document.getElementById('modalFileName');
+            const modalFileMeta = document.getElementById('modalFileMeta');
+            const modalStageContent = document.getElementById('modalStageContent');
+            const modalPrevBtn = document.getElementById('modalPrevBtn');
+            const modalNextBtn = document.getElementById('modalNextBtn');
+            const modalFullscreenBtn = document.getElementById('modalFullscreenBtn');
+            const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+            const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+            // Confirm modal
+            const confirmModal = document.getElementById('confirmModal');
+            const confirmFileName = document.getElementById('confirmFileName');
+            const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+            // Audio dock
+            const audioDock = document.getElementById('audioDock');
+            const audioEngine = document.getElementById('audioEngine');
+            const dockTitle = document.getElementById('dockTitle');
+            const dockStatus = document.getElementById('dockStatus');
+            const dockPlayBtn = document.getElementById('dockPlayBtn');
+            const dockPlayIcon = document.getElementById('dockPlayIcon');
+            const dockPrevBtn = document.getElementById('dockPrevBtn');
+            const dockNextBtn = document.getElementById('dockNextBtn');
+            const dockSeek = document.getElementById('dockSeek');
+            const dockCurrentTime = document.getElementById('dockCurrentTime');
+            const dockTotalTime = document.getElementById('dockTotalTime');
+            const dockVolume = document.getElementById('dockVolume');
+            const dockCloseBtn = document.getElementById('dockCloseBtn');
+
+            const toastStack = document.getElementById('toastStack');
+
+            /* ==================== DB HELPERS ==================== */
+            function openDB() {
+                if (dbPromise) return dbPromise;
+                dbPromise = new Promise((resolve, reject) => {
+                    const req = indexedDB.open(DB_NAME, DB_VERSION);
+                    req.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) {
+                            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                return dbPromise;
+            }
+
+            async function getAllMediaFromDB() {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => {
+                        const list = req.result || [];
+                        list.sort((a, b) => b.createdAt - a.createdAt);
+                        resolve(list);
+                    };
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function saveMediaToDB(record) {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(record);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function deleteMediaFromDB(id) {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            /* ==================== UTILITIES ==================== */
+            function getMediaUrl(item) {
+                if (objectUrlMap.has(item.id)) return objectUrlMap.get(item.id);
+                const source = (item.blob && item.blob.type)
+                    ? item.blob
+                    : new Blob([item.blob], { type: item.mimeType || '' });
+                const url = URL.createObjectURL(source);
+                objectUrlMap.set(item.id, url);
+                return url;
+            }
+
+            function revokeMediaUrl(id) {
+                if (objectUrlMap.has(id)) {
+                    URL.revokeObjectURL(objectUrlMap.get(id));
+                    objectUrlMap.delete(id);
+                }
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes) return '0 B';
+                const units = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+                const val = bytes / Math.pow(1024, i);
+                return `${val >= 10 || i === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[i]}`;
+            }
+
+            function formatDuration(sec) {
+                if (!Number.isFinite(sec) || sec <= 0) return '';
+                const total = Math.floor(sec);
+                const h = Math.floor(total / 3600);
+                const m = Math.floor((total % 3600) / 60);
+                const s = total % 60;
+                const pad = (n) => String(n).padStart(2, '0');
+                return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+            }
+
+            function getFileExtension(name) {
+                const idx = name.lastIndexOf('.');
+                return idx !== -1 ? name.slice(idx + 1).toUpperCase() : 'FILE';
+            }
+
+            function detectMediaType(file) {
+                if (file.type.startsWith('image/')) return 'image';
+                if (file.type.startsWith('video/')) return 'video';
+                if (file.type.startsWith('audio/')) return 'audio';
+                const ext = getFileExtension(file.name).toLowerCase();
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'avif'].includes(ext)) return 'image';
+                if (['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'ogv'].includes(ext)) return 'video';
+                if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'wma'].includes(ext)) return 'audio';
+                return null;
+            }
+
+            function showToast(message, variant = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${variant}`;
+                const icon = variant === 'error'
+                    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+                    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>';
+                toast.innerHTML = icon;
+                const text = document.createElement('span');
+                text.textContent = message;
+                toast.appendChild(text);
+                toastStack.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.2s';
+                    setTimeout(() => toast.remove(), 220);
+                }, 2800);
+            }
+
+            /* ==================== METADATA EXTRACTION ==================== */
+            function extractImageMeta(file) {
+                return new Promise((resolve) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        const meta = `${img.naturalWidth}×${img.naturalHeight}`;
+                        URL.revokeObjectURL(url);
+                        resolve({ meta, thumbBlob: null });
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        resolve({ meta: '', thumbBlob: null });
+                    };
+                    img.src = url;
+                });
+            }
+
+            function extractVideoMeta(file) {
+                return new Promise((resolve) => {
+                    const url = URL.createObjectURL(file);
+                    const video = document.createElement('video');
+                    video.preload = 'metadata';
+                    video.muted = true;
+                    video.playsInline = true;
+
+                    let done = false;
+                    const finish = (durationStr, thumbDataUrl) => {
+                        if (done) return;
+                        done = true;
+                        URL.revokeObjectURL(url);
+                        resolve({ duration: durationStr, thumbDataUrl });
+                    };
+
+                    const timer = setTimeout(() => finish('', null), 3500);
+
+                    video.onloadeddata = () => {
+                        const dur = formatDuration(video.duration);
+                        const seekTo = Math.min(1, (video.duration || 0) * 0.15);
+                        if (seekTo > 0) {
+                            video.currentTime = seekTo;
+                        } else {
+                            clearTimeout(timer);
+                            finish(dur, captureFrame(video));
+                        }
+                    };
+
+                    video.onseeked = () => {
+                        clearTimeout(timer);
+                        finish(formatDuration(video.duration), captureFrame(video));
+                    };
+
+                    video.onerror = () => {
+                        clearTimeout(timer);
+                        finish('', null);
+                    };
+
+                    video.src = url;
+                });
+            }
+
+            function captureFrame(video) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const w = video.videoWidth || 480;
+                    const h = video.videoHeight || 270;
+                    const scale = Math.min(1, 480 / w);
+                    canvas.width = Math.round(w * scale);
+                    canvas.height = Math.round(h * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    return canvas.toDataURL('image/jpeg', 0.72);
+                } catch {
+                    return null;
+                }
+            }
+
+            function extractAudioMeta(file) {
+                return new Promise((resolve) => {
+                    const url = URL.createObjectURL(file);
+                    const audio = document.createElement('audio');
+                    audio.preload = 'metadata';
+                    let done = false;
+                    const finish = (dur) => {
+                        if (done) return;
+                        done = true;
+                        URL.revokeObjectURL(url);
+                        resolve({ duration: dur });
+                    };
+                    const timer = setTimeout(() => finish(''), 2500);
+                    audio.onloadedmetadata = () => {
+                        clearTimeout(timer);
+                        finish(formatDuration(audio.duration));
+                    };
+                    audio.onerror = () => {
+                        clearTimeout(timer);
+                        finish('');
+                    };
+                    audio.src = url;
+                });
+            }
+
+            /* ==================== AUTHENTICATION FLOW ==================== */
+            function checkAuth() {
+                const user = sessionStorage.getItem(AUTH_SESSION_KEY);
+                if (user) {
+                    enterHome();
+                } else {
+                    loginScreen.classList.remove('hidden');
+                    homeScreen.classList.add('hidden');
+                    usernameInput.focus();
+                }
+            }
+
+            async function enterHome() {
+                loginScreen.classList.add('hidden');
+                homeScreen.classList.remove('hidden');
+                try {
+                    mediaItems = await getAllMediaFromDB();
+                } catch {
+                    mediaItems = [];
+                    showToast('Could not access local storage.', 'error');
+                }
+                renderAll();
+            }
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = usernameInput.value.trim().toLowerCase();
+                const password = passwordInput.value.trim();
+
+                if (VALID_USERNAMES.includes(username) && password === VALID_PASSWORD) {
+                    loginError.classList.add('hidden');
+                    sessionStorage.setItem(AUTH_SESSION_KEY, 'Anshif');
+                    passwordInput.value = '';
+                    enterHome();
+                    showToast('Welcome back, Anshif!');
+                } else {
+                    loginErrorText.textContent = 'Invalid username or password. Please try again.';
+                    loginError.classList.remove('hidden');
+                    loginCard.classList.remove('shake');
+                    void loginCard.offsetWidth;
+                    loginCard.classList.add('shake');
+                }
+            });
+
+            togglePasswordBtn.addEventListener('click', () => {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(AUTH_SESSION_KEY);
+                stopAudioDock();
+                closeMediaModal();
+                closeConfirmModal();
+                homeScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                usernameInput.value = '';
+                passwordInput.value = '';
+                loginError.classList.add('hidden');
+                usernameInput.focus();
+            });
+
+            /* ==================== FILE UPLOADS ==================== */
+            document.querySelectorAll('[data-upload]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const kind = btn.getAttribute('data-upload');
+                    fileInputs[kind].click();
+                });
+            });
+
+            Object.values(fileInputs).forEach((input) => {
+                input.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                        handleFilesUpload(Array.from(e.target.files));
+                        e.target.value = '';
+                    }
+                });
+            });
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                    handleFilesUpload(Array.from(e.dataTransfer.files));
+                }
+            });
+
+            async function handleFilesUpload(files) {
+                let uploadedCount = 0;
+                let skippedCount = 0;
+
+                for (const file of files) {
+                    const kind = detectMediaType(file);
+                    if (!kind) {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+                    let duration = '';
+                    let dimensions = '';
+                    let thumbDataUrl = null;
+
+                    if (kind === 'image') {
+                        const res = await extractImageMeta(file);
+                        dimensions = res.meta;
+                    } else if (kind === 'video') {
+                        const res = await extractVideoMeta(file);
+                        duration = res.duration;
+                        thumbDataUrl = res.thumbDataUrl;
+                    } else if (kind === 'audio') {
+                        const res = await extractAudioMeta(file);
+                        duration = res.duration;
+                    }
+
+                    const record = {
+                        id,
+                        name: file.name,
+                        kind,
+                        mimeType: file.type || `${kind}/${getFileExtension(file.name).toLowerCase()}`,
+                        ext: getFileExtension(file.name),
+                        size: file.size,
+                        duration,
+                        dimensions,
+                        thumbDataUrl,
+                        blob: file,
+                        createdAt: Date.now()
+                    };
+
+                    try {
+                        await saveMediaToDB(record);
+                        mediaItems.unshift(record);
+                        uploadedCount++;
+                    } catch (err) {
+                        console.error(err);
+                        showToast(`Failed to save "${file.name}" (storage limit may be full).`, 'error');
+                    }
+                }
+
+                renderAll();
+
+                if (uploadedCount > 0) {
+                    showToast(`${uploadedCount} ${uploadedCount === 1 ? 'file' : 'files'} uploaded!`);
+                }
+                if (skippedCount > 0) {
+                    showToast(`${skippedCount} unsupported ${skippedCount === 1 ? 'file' : 'files'} skipped.`, 'error');
+                }
+            }
+
+            /* ==================== FILTERING & RENDERING ==================== */
+            document.querySelectorAll('.filter-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeFilter = tab.getAttribute('data-filter');
+                    renderAll();
+                });
+            });
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                renderAll();
+            });
+
+            function updateStats() {
+                const videos = mediaItems.filter((m) => m.kind === 'video').length;
+                const audios = mediaItems.filter((m) => m.kind === 'audio').length;
+                const images = mediaItems.filter((m) => m.kind === 'image').length;
+                const totalBytes = mediaItems.reduce((acc, m) => acc + (m.size || 0), 0);
+
+                countAll.textContent = mediaItems.length;
+                countVideo.textContent = videos;
+                countAudio.textContent = audios;
+                countImage.textContent = images;
+                totalStorageLabel.textContent = `${formatBytes(totalBytes)} used`;
+            }
+
+            function getFilteredItems() {
+                return mediaItems.filter((item) => {
+                    const matchesKind = activeFilter === 'all' || item.kind === activeFilter;
+                    const matchesQuery = !searchQuery || item.name.toLowerCase().includes(searchQuery);
+                    return matchesKind && matchesQuery;
+                });
+            }
+
+            function renderAll() {
+                updateStats();
+                mediaContainer.innerHTML = '';
+
+                const filtered = getFilteredItems();
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.innerHTML = `
+                        <div class="empty-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                <polyline points="13 2 13 9 20 9"/>
+                            </svg>
+                        </div>
+                        <h3>${mediaItems.length === 0 ? 'Your media vault is empty' : 'No matching files found'}</h3>
+                        <p>${mediaItems.length === 0
+                            ? 'Upload images, videos, or audio tracks above. Everything stays ready to play, view, or delete right here.'
+                            : 'Try clearing your search or switching to another category tab.'}</p>
+                    `;
+                    mediaContainer.appendChild(empty);
+                    return;
+                }
+
+                const sections = activeFilter === 'all'
+                    ? [
+                        { kind: 'video', title: 'Videos', cls: 'vid' },
+                        { kind: 'audio', title: 'Audio Tracks', cls: 'aud' },
+                        { kind: 'image', title: 'Images', cls: 'img' }
+                    ]
+                    : [
+                        {
+                            kind: activeFilter,
+                            title: activeFilter === 'video' ? 'Videos' : activeFilter === 'audio' ? 'Audio Tracks' : 'Images',
+                            cls: activeFilter === 'video' ? 'vid' : activeFilter === 'audio' ? 'aud' : 'img'
+                        }
+                    ];
+
+                sections.forEach((sec) => {
+                    const items = filtered.filter((m) => m.kind === sec.kind);
+                    if (items.length === 0) return;
+
+                    const sectionEl = document.createElement('section');
+                    sectionEl.className = 'media-section';
+
+                    const head = document.createElement('div');
+                    head.className = 'section-head';
+                    head.innerHTML = `
+                        <div class="section-head-left">
+                            <div class="section-icon ${sec.cls}">${getSectionIconSvg(sec.kind)}</div>
+                            <h3>${sec.title}</h3>
+                        </div>
+                        <span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
+                    `;
+
+                    const grid = document.createElement('div');
+                    grid.className = 'media-grid';
+                    items.forEach((item) => grid.appendChild(createMediaCard(item)));
+
+                    sectionEl.appendChild(head);
+                    sectionEl.appendChild(grid);
+                    mediaContainer.appendChild(sectionEl);
+                });
+            }
+
+            function getSectionIconSvg(kind) {
+                if (kind === 'video') {
+                    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+                }
+                if (kind === 'audio') {
+                    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+                }
+                return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+            }
+
+            function createMediaCard(item) {
+                const card = document.createElement('article');
+                card.className = 'media-card';
+                if (item.id === activeAudioId && !audioEngine.paused) {
+                    card.classList.add('playing-now');
+                }
+
+                // Preview Box
+                const thumb = document.createElement('div');
+                thumb.className = 'media-thumb';
+                thumb.addEventListener('click', () => openMediaItem(item));
+
+                if (item.kind === 'image') {
+                    const img = document.createElement('img');
+                    img.src = getMediaUrl(item);
+                    img.alt = item.name;
+                    img.loading = 'lazy';
+                    thumb.appendChild(img);
+                } else if (item.kind === 'video') {
+                    if (item.thumbDataUrl) {
+                        const img = document.createElement('img');
+                        img.src = item.thumbDataUrl;
+                        img.alt = item.name;
+                        thumb.appendChild(img);
+                    } else {
+                        const fallback = document.createElement('div');
+                        fallback.className = 'video-fallback';
+                        fallback.innerHTML = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+                        thumb.appendChild(fallback);
+                    }
+                } else {
+                    const art = document.createElement('div');
+                    art.className = 'audio-art';
+                    art.innerHTML = `
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        <div class="audio-waves"><span></span><span></span><span></span><span></span><span></span></div>
+                    `;
+                    thumb.appendChild(art);
+                }
+
+                const typeTag = document.createElement('span');
+                typeTag.className = 'type-tag';
+                typeTag.textContent = item.ext;
+                thumb.appendChild(typeTag);
+
+                if (item.duration) {
+                    const durTag = document.createElement('span');
+                    durTag.className = 'duration-tag';
+                    durTag.textContent = item.duration;
+                    thumb.appendChild(durTag);
+                } else if (item.dimensions) {
+                    const dimTag = document.createElement('span');
+                    dimTag.className = 'duration-tag';
+                    dimTag.textContent = item.dimensions;
+                    thumb.appendChild(dimTag);
+                }
+
+                const overlay = document.createElement('div');
+                overlay.className = 'thumb-overlay';
+                overlay.innerHTML = `
+                    <div class="play-pill">
+                        ${item.kind === 'image'
+                            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>'
+                            : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>'}
+                    </div>
+                `;
+                thumb.appendChild(overlay);
+
+                // Card Body
+                const body = document.createElement('div');
+                body.className = 'card-body';
+
+                const title = document.createElement('div');
+                title.className = 'card-title';
+                title.textContent = item.name;
+                title.title = item.name;
+                title.addEventListener('click', () => openMediaItem(item));
+
+                const metaRow = document.createElement('div');
+                metaRow.className = 'card-meta-row';
+
+                const meta = document.createElement('span');
+                meta.className = 'card-meta';
+                meta.textContent = formatBytes(item.size);
+
+                const actions = document.createElement('div');
+                actions.className = 'card-actions';
+
+                if (item.kind === 'video') {
+                    const listenBtn = document.createElement('button');
+                    listenBtn.type = 'button';
+                    listenBtn.className = 'icon-btn';
+                    listenBtn.title = 'Play video sound in audio bar';
+                    listenBtn.setAttribute('aria-label', `Play sound for ${item.name}`);
+                    listenBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>';
+                    listenBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        playAudioTrack(item);
+                    });
+                    actions.appendChild(listenBtn);
+                }
+
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.className = 'icon-btn';
+                dlBtn.title = 'Download';
+                dlBtn.setAttribute('aria-label', `Download ${item.name}`);
+                dlBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+                dlBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    downloadItem(item);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'icon-btn delete';
+                delBtn.title = 'Delete';
+                delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+                delBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    requestDelete(item);
+                });
+
+                actions.appendChild(dlBtn);
+                actions.appendChild(delBtn);
+                metaRow.appendChild(meta);
+                metaRow.appendChild(actions);
+
+                body.appendChild(title);
+                body.appendChild(metaRow);
+
+                card.appendChild(thumb);
+                card.appendChild(body);
+                return card;
+            }
+
+            /* ==================== CLICK TO PLAY / VIEW ==================== */
+            function openMediaItem(item) {
+                if (item.kind === 'audio') {
+                    playAudioTrack(item);
+                } else {
+                    openMediaModal(item);
+                }
+            }
+
+            function toggleNativeFullscreen() {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (mediaModal.requestFullscreen) {
+                    mediaModal.requestFullscreen().catch(() => {});
+                }
+            }
+
+            function openMediaModal(item) {
+                activeModalId = item.id;
+                modalFileName.textContent = item.name;
+                const extra = item.duration || item.dimensions || '';
+                modalFileMeta.textContent = `${item.ext} · ${formatBytes(item.size)}${extra ? ` · ${extra}` : ''}`;
+
+                modalStageContent.innerHTML = '';
+                const url = getMediaUrl(item);
+
+                if (item.kind === 'image') {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = item.name;
+                    img.addEventListener('dblclick', toggleNativeFullscreen);
+                    modalStageContent.appendChild(img);
+                } else if (item.kind === 'video') {
+                    if (!audioEngine.paused) {
+                        audioEngine.pause();
+                        updateAudioDockUI();
+                    }
+                    const video = document.createElement('video');
+                    video.controls = true;
+                    video.preload = 'auto';
+                    video.playsInline = true;
+                    video.muted = false;
+                    video.defaultMuted = false;
+                    video.volume = 1;
+                    video.src = url;
+                    video.addEventListener('dblclick', toggleNativeFullscreen);
+                    modalStageContent.appendChild(video);
+
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            const unlockBtn = document.createElement('button');
+                            unlockBtn.type = 'button';
+                            unlockBtn.className = 'sound-unlock-btn';
+                            unlockBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play Video with Sound</span>';
+                            unlockBtn.addEventListener('click', () => {
+                                video.muted = false;
+                                video.volume = 1;
+                                video.play().then(() => unlockBtn.remove()).catch(() => {});
+                            });
+                            video.addEventListener('play', () => unlockBtn.remove(), { once: true });
+                            modalStageContent.appendChild(unlockBtn);
+                        });
+                    }
+                }
+
+                const siblings = getModalSiblings(item.kind);
+                const showNav = siblings.length > 1;
+                modalPrevBtn.classList.toggle('hidden', !showNav);
+                modalNextBtn.classList.toggle('hidden', !showNav);
+
+                mediaModal.classList.remove('hidden');
+            }
+
+            function getModalSiblings(kind) {
+                return mediaItems.filter((m) => m.kind === kind);
+            }
+
+            function stepModal(delta) {
+                const current = mediaItems.find((m) => m.id === activeModalId);
+                if (!current) return;
+                const siblings = getModalSiblings(current.kind);
+                if (siblings.length <= 1) return;
+                const idx = siblings.findIndex((m) => m.id === current.id);
+                const next = siblings[(idx + delta + siblings.length) % siblings.length];
+                openMediaModal(next);
+            }
+
+            function closeMediaModal() {
+                if (document.fullscreenElement === mediaModal && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                const vid = modalStageContent.querySelector('video');
+                if (vid) {
+                    vid.pause();
+                    vid.removeAttribute('src');
+                    vid.load();
+                }
+                modalStageContent.innerHTML = '';
+                activeModalId = null;
+                mediaModal.classList.add('hidden');
+            }
+
+            modalPrevBtn.addEventListener('click', () => stepModal(-1));
+            modalNextBtn.addEventListener('click', () => stepModal(1));
+            modalFullscreenBtn.addEventListener('click', toggleNativeFullscreen);
+            modalCloseBtn.addEventListener('click', closeMediaModal);
+            mediaModal.addEventListener('click', (e) => {
+                if (e.target === mediaModal) closeMediaModal();
+            });
+
+            modalDownloadBtn.addEventListener('click', () => {
+                const current = mediaItems.find((m) => m.id === activeModalId);
+                if (current) downloadItem(current);
+            });
+
+            modalDeleteBtn.addEventListener('click', () => {
+                const current = mediaItems.find((m) => m.id === activeModalId);
+                if (current) requestDelete(current);
+            });
+
+            /* ==================== AUDIO DOCK PLAYER ==================== */
+            function playAudioTrack(item) {
+                if (activeAudioId === item.id && audioEngine.src) {
+                    if (audioEngine.paused) {
+                        audioEngine.play().catch(() => {});
+                    } else {
+                        audioEngine.pause();
+                    }
+                    return;
+                }
+
+                activeAudioId = item.id;
+                dockTitle.textContent = item.name;
+                dockStatus.textContent = 'Playing';
+                audioEngine.src = getMediaUrl(item);
+                audioEngine.volume = parseFloat(dockVolume.value);
+                audioDock.classList.remove('hidden');
+                audioEngine.play().catch(() => {
+                    dockStatus.textContent = 'Ready to play';
+                });
+                updateAudioDockUI();
+                renderAll();
+            }
+
+            function updateAudioDockUI() {
+                const playing = !audioEngine.paused && Boolean(audioEngine.src);
+                dockStatus.textContent = playing ? 'Playing' : 'Paused';
+                dockPlayIcon.innerHTML = playing
+                    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+                    : '<polygon points="6 4 20 12 6 20 6 4"/>';
+                renderAll();
+            }
+
+            function stepAudio(delta) {
+                const tracks = mediaItems.filter((m) => m.kind === 'audio');
+                if (tracks.length === 0) return;
+                const idx = tracks.findIndex((t) => t.id === activeAudioId);
+                const nextIdx = idx === -1 ? 0 : (idx + delta + tracks.length) % tracks.length;
+                playAudioTrack(tracks[nextIdx]);
+            }
+
+            function stopAudioDock() {
+                audioEngine.pause();
+                audioEngine.removeAttribute('src');
+                audioEngine.load();
+                activeAudioId = null;
+                audioDock.classList.add('hidden');
+                dockSeek.value = 0;
+                dockCurrentTime.textContent = '0:00';
+                dockTotalTime.textContent = '0:00';
+            }
+
+            dockPlayBtn.addEventListener('click', () => {
+                if (!audioEngine.src) return;
+                if (audioEngine.paused) {
+                    audioEngine.play().catch(() => {});
+                } else {
+                    audioEngine.pause();
+                }
+            });
+
+            dockPrevBtn.addEventListener('click', () => stepAudio(-1));
+            dockNextBtn.addEventListener('click', () => stepAudio(1));
+            dockCloseBtn.addEventListener('click', () => {
+                stopAudioDock();
+                renderAll();
+            });
+
+            dockVolume.addEventListener('input', () => {
+                audioEngine.volume = parseFloat(dockVolume.value);
+            });
+
+            dockSeek.addEventListener('input', () => {
+                if (audioEngine.duration) {
+                    audioEngine.currentTime = (parseFloat(dockSeek.value) / 100) * audioEngine.duration;
+                }
+            });
+
+            audioEngine.addEventListener('play', updateAudioDockUI);
+            audioEngine.addEventListener('pause', updateAudioDockUI);
+            audioEngine.addEventListener('ended', () => stepAudio(1));
+            audioEngine.addEventListener('timeupdate', () => {
+                if (!audioEngine.duration) return;
+                dockSeek.value = String((audioEngine.currentTime / audioEngine.duration) * 100);
+                dockCurrentTime.textContent = formatDuration(audioEngine.currentTime) || '0:00';
+                dockTotalTime.textContent = formatDuration(audioEngine.duration) || '0:00';
+            });
+
+            /* ==================== DOWNLOAD & DELETE ==================== */
+            function downloadItem(item) {
+                const a = document.createElement('a');
+                a.href = getMediaUrl(item);
+                a.download = item.name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+
+            function requestDelete(item) {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                pendingDeleteId = item.id;
+                confirmFileName.textContent = `"${item.name}" will be permanently removed from your hub.`;
+                confirmModal.classList.remove('hidden');
+            }
+
+            function closeConfirmModal() {
+                pendingDeleteId = null;
+                confirmModal.classList.add('hidden');
+            }
+
+            confirmCancelBtn.addEventListener('click', closeConfirmModal);
+            confirmModal.addEventListener('click', (e) => {
+                if (e.target === confirmModal) closeConfirmModal();
+            });
+
+            confirmDeleteBtn.addEventListener('click', async () => {
+                const id = pendingDeleteId;
+                closeConfirmModal();
+                if (!id) return;
+
+                try {
+                    await deleteMediaFromDB(id);
+                } catch {
+                    showToast('Failed to delete file.', 'error');
+                    return;
+                }
+
+                if (activeModalId === id) {
+                    closeMediaModal();
+                }
+                if (activeAudioId === id) {
+                    stopAudioDock();
+                }
+                revokeMediaUrl(id);
+                mediaItems = mediaItems.filter((m) => m.id !== id);
+                renderAll();
+                showToast('File deleted.');
+            });
+
+            /* ==================== KEYBOARD SHORTCUTS ==================== */
+            document.addEventListener('keydown', (e) => {
+                if (!confirmModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeConfirmModal();
+                    return;
+                }
+                if (!mediaModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeMediaModal();
+                    if (e.key === 'ArrowLeft') stepModal(-1);
+                    if (e.key === 'ArrowRight') stepModal(1);
+                }
+            });
+
+            checkAuth();
+        })();
+    </script>
+</body>
+
+</html>
